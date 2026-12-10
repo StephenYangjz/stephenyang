@@ -1,7 +1,7 @@
 import PersonalHero from '@/components/PersonalHero';
 import NextPage from '@/components/NextPage';
 import Section from '@/components/Section';
-import PannedGallery from '@/components/PannedGallery';
+import PhotoPlates from '@/components/PhotoPlates';
 import { ReadingList } from '@/components/Personal';
 import { pages } from '@/website.config';
 import MiscellaneousMd from '@/data/home/Miscellaneous.mdx';
@@ -16,10 +16,12 @@ export default function Page() {
     <main>
       <PersonalHero />
 
-      {/* Rides up over the photograph — the photo is never faded out */}
-      <div className="content-sheet">
-        <PannedGallery />
+      {/* The photographs continue the hero: each plate slides up over the
+          one before, the first over the hero itself. */}
+      <PhotoPlates />
 
+      {/* Rides up over the last photograph — none of them is ever faded out */}
+      <div className="content-sheet">
         <div className="shell flex flex-col gap-24 md:gap-28">
           <Section id="reading" label={pages.personal.readingLabel}>
             <ReadingList />

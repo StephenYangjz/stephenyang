@@ -193,91 +193,84 @@ export const leadPhoto = {
   year: '2026',
 };
 
-// `aspect` is the frame's own shape. The rail sizes each card to its
-// photograph rather than cropping every photograph to one card, so a
-// landscape frame stays landscape and the upright one stays upright.
+// Each photograph fills a full-screen plate, so it is cropped to fit the
+// window. `focus` says which point of the picture to keep in view as that
+// happens — "x% y%", from the top-left — and defaults to the centre. It
+// matters most on a phone, where a landscape frame loses the most.
 //
-// No caption here: the rail only ever shows `place · year`, and a field that
-// is written but never read is a field that quietly goes stale. Alt text is
-// built from place and year instead. (leadPhoto does keep a caption — that
-// one is genuinely displayed, at the top of the personal page.)
+// No caption here: the plate shows the place (split at its first comma into
+// a title and the rest) and the year. Alt text is built from the same.
 export const photography = [
   {
     src: '/photos/water-lantern-san-jose.jpg',
+    focus: '50% 62%',
     place: 'Water Lantern Festival, San Jose, California',
-    aspect: '3 / 2',
     year: '2026',
   },
   {
     src: '/photos/pinnacles-airglow.jpg',
+    focus: '50% 58%',
     place: 'Pinnacles National Park, California',
-    aspect: '3 / 2',
     year: '2026',
   },
   {
     src: '/photos/pinnacles-milky-way.jpg',
     place: 'The Meteor Shower, California',
-    aspect: '3 / 2',
     year: '2026',
   },
   {
     src: '/photos/pigeon-point-lighthouse.jpg',
+    focus: '28% 60%',
     place: 'Pigeon Point Lighthouse, Pescadero, California',
-    aspect: '3 / 2',
     year: '2026',
   },
   {
     src: '/photos/yosemite-valley.jpg',
+    focus: '42% 50%',
     place: 'Yosemite National Park, California',
-    aspect: '3 / 2',
     year: '2026',
   },
   {
     src: '/photos/hearst-castle-roman-pool.jpg',
     place: 'Hearst Castle, California',
-    aspect: '3 / 2',
     year: '2026',
   },
   {
     src: '/photos/rocky-mountain-lake.jpg',
     place: 'Rocky Mountain National Park, Colorado',
-    aspect: '3 / 2',
     year: '2026',
   },
   {
     src: '/photos/sf-golden-gate.jpg',
+    focus: '40% 46%',
     place: 'Golden Gate Bridge, California',
-    aspect: '3 / 2',
     year: '2026',
   },
   {
     src: '/photos/sf-skyline.jpg',
     place: 'San Francisco, California',
-    aspect: '3 / 2',
     year: '2026',
   },
   {
     src: '/photos/sf-california-street.jpg',
     place: 'California Street, California',
-    aspect: '2 / 3',
     year: '2026',
   },
   {
     src: '/photos/iceland-strokkur.jpg',
+    focus: '40% 45%',
     place: 'Strokkur Geyser, Haukadalur, Iceland',
-    aspect: '3 / 2',
     year: '2024',
   },
   {
     src: '/photos/iceland-vatnajokull-ice-cave.jpg',
+    focus: '58% 50%',
     place: 'Vatnajökull Glacier, Iceland',
-    aspect: '3 / 2',
     year: '2024',
   },
   {
     src: '/photos/iceland-jokulsarlon.jpg',
     place: 'Jökulsárlón Glacier Lagoon, Iceland',
-    aspect: '3 / 2',
     year: '2024',
   },
 ];

@@ -607,58 +607,6 @@
   }
 }
 
-/* ═══════════════════════════════════════════════════════════════════════
-   SCROLL-DRIVEN MOTION
-
-   Two mechanisms:
-     1. Pinned stages — a tall track with a `position: sticky` stage inside.
-        The page keeps scrolling while the stage holds, and the scroll
-        distance drives the animation. This is what reads as "Apple".
-     2. Scrubbed reveals on view() timelines for ordinary content.
-
-   Amplitudes here are deliberately large. The previous pass was tuned so
-   conservatively that it was invisible in motion.
-   ═══════════════════════════════════════════════════════════════════════ */
-
-/* ── pinned stage scaffolding ──────────────────────────────────────── */
-.pin-track {
-  position: relative;
-  /* The gallery and the section after it are siblings with no gap, so the
-     frames sat 86px below the sheet's edge but flush against the next
-     heading. Mirrors .content-sheet's padding-top. */
-  margin-bottom: 32px;
-}
-
-.pin-stage {
-  position: sticky;
-  /* Header clearance belongs in the sticky offset, not in padding.
-     Padding occupies space at every scroll position, including while the
-     stage is still travelling — which put a band of blank paper between the
-     top of the sheet and the label at exactly the moment the sheet arrives.
-     A sticky `top` only takes effect once the stage actually sticks, so the
-     content can start flush and still clear the header when pinned. */
-  top: 78px;
-  height: calc(100svh - 78px);
-  display: grid;
-  /* The rail is intentionally wider than the viewport. Without an explicit
-     minmax(0, 1fr) the grid column sizes to it and drags every other child
-     — the section heading included — off to the right. */
-  grid-template-columns: minmax(0, 1fr);
-  /* Centres the rail, and only the rail. Centring the whole block — label,
-     gap, frames — added the label's height on top of the margin above the
-     photos while the margin below stayed as-is: 92px above against 46px
-     below, a 2:1 split. The label is taken out of flow (below) so the
-     frames sit optically centred in the stage. */
-  align-content: center;
-  overflow: hidden;
-}
-
-/* Each track owns a timeline its children can address by name. */
-.pin-track {
-  view-timeline-name: --pin;
-  view-timeline-axis: block;
-}
-
 /* ── keyframes ─────────────────────────────────────────────────────── */
 
 /* Hero dolly: the name pushes toward the viewer and dissolves, rather than
@@ -767,18 +715,6 @@
   }
 }
 
-/* 100% here is the rail's own width, which is wider than the viewport, so
-   `100vw - 100%` is exactly the overflow: it lands the rail's right edge on
-   the viewport's right edge. Applying this to a wrapper instead would
-   resolve the percentage against the wrapper and under-pan. */
-@keyframes pan-x {
-  to {
-    /* 100% is the rail's own width including its padding, so this lands the
-       rail's right edge on the viewport's right edge exactly. */
-    transform: translate3d(calc(100vw - 100%), 0, 0);
-  }
-}
-
 /* ── bindings ──────────────────────────────────────────────────────── */
 @supports (animation-timeline: view()) {
   .reveal {
@@ -822,22 +758,11 @@
     animation-range: cover 0% cover 100%;
   }
 
-  .photo-img {
-    animation: photo-pan linear both;
-    animation-timeline: view();
-    animation-range: cover 0% cover 100%;
-  }
-
   .ambient span {
     animation: wash-drift linear both;
     animation-timeline: scroll(root block);
   }
 
-  .pan-x {
-    animation: pan-x linear both;
-    animation-timeline: --pin;
-    animation-range: contain 0% contain 100%;
-  }
 }
 
 /* ── JS fallback ───────────────────────────────────────────────────────
@@ -880,12 +805,7 @@
   transform: scaleX(var(--p, 0));
 }
 
-.no-sda .pan-x {
-  transform: translate3d(calc((100vw - 100%) * var(--p, 0)), 0, 0);
-}
-
-.no-sda .portrait-drift,
-.no-sda .photo-img {
+.no-sda .portrait-drift {
   transform: none;
 }
 
@@ -915,15 +835,6 @@
     transform: scaleX(1);
   }
 
-  /* A pinned stage with no motion is just a stuck screen — release it. */
-  .pin-track {
-    height: auto !important;
-  }
-
-  .pin-stage {
-    position: static;
-    height: auto;
-  }
 }
 
 /* ═══════════════════════════════════════════════════════════════════════
@@ -1014,13 +925,6 @@
   }
 }
 
-.photo {
-  position: relative;
-  margin: 0;
-  grid-column: span 1;
-  grid-row: span 1;
-}
-
 /* Lead frame is the anchor of the mosaic in both layouts */
 .photo-1 {
   grid-column: span 2;
@@ -1045,67 +949,12 @@
   background: var(--paper-raised);
 }
 
-.photo-img {
-  object-fit: cover;
-  will-change: transform;
-  transform: scale(1.14);
-  transition: filter 0.4s ease;
-}
-
-.photo:hover .photo-img {
-  filter: saturate(1.08) brightness(1.02);
-}
-
-.photo-cap {
-  position: absolute;
-  left: 10px;
-  bottom: 10px;
-  display: inline-flex;
-  align-items: center;
-  font-size: 11px;
-  font-weight: 500;
-  letter-spacing: 0.01em;
-  color: var(--text);
-  padding: 4px 10px;
-  border-radius: 999px;
-  background: var(--glass-bg);
-  border: 1px solid var(--glass-border);
-  backdrop-filter: blur(16px) saturate(180%);
-  -webkit-backdrop-filter: blur(16px) saturate(180%);
-  box-shadow: inset 0 1px 0 var(--glass-hi);
-  opacity: 0;
-  transform: translateY(5px);
-  transition: opacity 0.28s ease, transform 0.28s cubic-bezier(0.32, 0.72, 0, 1);
-}
-
-.photo:hover .photo-cap,
-.photo:focus-within .photo-cap {
-  opacity: 1;
-  transform: none;
-}
-
-/* No hover to reveal them on touch, so just show them */
-@media (hover: none) {
-  .photo-cap {
-    opacity: 1;
-    transform: none;
-  }
-}
-
 @keyframes photo-pan {
   from {
     transform: scale(1.14) translateY(2.6%);
   }
   to {
     transform: scale(1.14) translateY(-2.6%);
-  }
-}
-
-@supports (animation-timeline: view()) {
-  .photo-img {
-    animation: photo-pan linear both;
-    animation-timeline: view();
-    animation-range: cover 0% cover 100%;
   }
 }
 
@@ -1236,36 +1085,6 @@
   height: 3px;
   border-radius: 2px;
   background: var(--rule-strong);
-}
-
-/* ═══════════════════════════════════════════════════════════════════════
-   HORIZONTAL PINNED GALLERY
-   ═══════════════════════════════════════════════════════════════════════ */
-.pan-rail {
-  display: flex;
-  align-items: center;
-  gap: 20px;
-  width: max-content;
-  will-change: transform;
-  /* A modest page margin, not the shell's centred inset. The gallery is a
-     full-width strip, so it keeps its own margin and the section label above
-     it uses the same one — they line up without either being pushed into
-     the narrower text column. */
-  padding-inline: var(--shell-pad);
-}
-
-.pan-card {
-  position: relative;
-  flex: none;
-  width: clamp(240px, 34vw, 420px);
-  aspect-ratio: 4 / 5;
-  overflow: hidden;
-  border: 1px solid var(--rule);
-  background: var(--paper-raised);
-}
-
-.pan-card .photo-img {
-  object-fit: cover;
 }
 
 /* ═══════════════════════════════════════════════════════════════════════
@@ -1525,60 +1344,6 @@
 }
 
 /* ═══════════════════════════════════════════════════════════════════════
-   IMMERSIVE GALLERY — cards sized off viewport height so they dominate the
-   stage rather than sitting in it.
-   ═══════════════════════════════════════════════════════════════════════ */
-.pan-card {
-  width: auto;
-  aspect-ratio: 4 / 5;
-  flex: none;
-}
-
-/* No first-child exception any more: each card carries its own aspect-ratio
-   inline, from the shape of the photograph inside it. */
-
-.pan-card {
-  border-radius: var(--r-figure);
-}
-
-
-/* Legible captions over photographs need a scrim, not just a chip */
-.pan-card .photo-cap {
-  left: 16px;
-  bottom: 16px;
-  font-size: 12px;
-  padding: 6px 12px;
-}
-
-.pan-card::after {
-  content: "";
-  position: absolute;
-  inset: auto 0 0 0;
-  height: 42%;
-  pointer-events: none;
-  background: linear-gradient(
-    to top,
-    rgba(8, 10, 16, 0.42),
-    rgba(8, 10, 16, 0)
-  );
-}
-
-.gallery-lead {
-  display: flex;
-  align-items: baseline;
-  gap: 14px;
-  flex-wrap: wrap;
-}
-
-.gallery-count {
-  font-size: 11px;
-  font-weight: 500;
-  letter-spacing: 0.08em;
-  color: var(--muted);
-  font-variant-numeric: tabular-nums;
-}
-
-/* ═══════════════════════════════════════════════════════════════════════
    FIRST PAGE — one typographic scale for Bio, News and Elsewhere.
    These previously took their size from three different wrappers, so they
    rendered at 17px, 15.5px and 13.5px respectively and read as mismatched.
@@ -1746,7 +1511,6 @@
   translate: -50% 0;
 }
 
-
 .lead-frame img {
   object-fit: cover;
   object-position: 50% 58%;
@@ -1764,32 +1528,6 @@
     ),
     linear-gradient(to bottom, var(--paper) 1%, rgba(0, 0, 0, 0) 22%);
 }
-
-
-
-
-/* Taller, closer-packed gallery cards */
-.pan-card {
-  /* The leftover — and so the margin above and below the frames — is a
-     share of the viewport, not a fixed pixel count. A fixed value looks
-     generous on a 900px window and like a sliver on a tall display, which
-     is why successive bumps of 12-16px read as no change at all on a large
-     screen. 78px is the header offset the stage already sits below; the
-     floor keeps the heading clear of the frames on short windows. */
-  height: max(300px, calc(100svh - 78px - 7svh));
-  max-height: 93svh;
-  transition: transform 0.6s cubic-bezier(0.32, 0.72, 0, 1);
-}
-
-.pan-card:hover {
-  transform: translateY(-6px);
-}
-
-
-.pan-card .photo-img {
-  transition: filter 0.6s ease;
-}
-
 
 /* ═══════════════════════════════════════════════════════════════════════
    HERO — a held stage. The page scrolls; the hero stays and dissolves.
@@ -1908,23 +1646,6 @@
   }
 }
 
-
-/* Gallery cards get a softer edge than a hard crop too */
-.pan-card {
-  border: 0;
-  -webkit-mask-image: radial-gradient(
-    125% 118% at 50% 50%,
-    #000 72%,
-    transparent 100%
-  );
-  mask-image: radial-gradient(
-    125% 118% at 50% 50%,
-    #000 72%,
-    transparent 100%
-  );
-}
-
-
 /* ═══════════════════════════════════════════════════════════════════════
    HEADER — a wide bar aligned to the content column
 
@@ -2039,7 +1760,6 @@
   background: var(--accent-soft);
   color: var(--accent-ink);
 }
-
 
 /* ═══════════════════════════════════════════════════════════════════════
    PERSONAL — photograph as ground, content sheet rides over it
@@ -2188,30 +1908,11 @@
   }
 }
 
-
 /* At a glance shares the figure radius — it occupies the portrait's
    footprint, so it should read as the same kind of object. */
 .glance-card {
   border-radius: var(--r-figure);
 }
-
-
-/* The gallery heading shares the rail's margin rather than the text column's */
-.gallery-head {
-  /* Out of flow so it does not bias the stage's centring — see .pin-stage.
-     Along the bottom now, because each frame carries its own caption along
-     the top: two glass pills at the same corner of the same photograph read
-     as a mistake. And above the rail in paint order — the frames come later
-     in the document, so without this the heading sits behind them. */
-  position: absolute;
-  top: auto;
-  bottom: 6px;
-  left: 0;
-  right: 0;
-  z-index: 4;
-  padding-inline: var(--shell-pad);
-}
-
 
 @supports not (color: color-mix(in srgb, red 50%, transparent)) {
   .content-sheet {
@@ -2434,15 +2135,6 @@
   color: var(--muted);
 }
 
-
-/* Photograph credit, set quieter than the frame count beside it */
-.gallery-credit {
-  font-size: 11px;
-  letter-spacing: 0.04em;
-  color: var(--muted);
-  opacity: 0.75;
-}
-
 /* ═══════════════════════════════════════════════════════════════════════
    VISITOR MAP — an emblem on the colophon line
 
@@ -2517,260 +2209,155 @@
   color: var(--muted);
 }
 
-/* Scroll length the pinned pan needs: the stage stays put for this long
-   while the rail travels across it. Was an inline style on the section,
-   where no media query could reach it. */
-.pin-track {
-  height: 340svh;
-}
-
-
 
 /* ═══════════════════════════════════════════════════════════════════════
-   GALLERY — the photograph is the page; the words sit on it
+   PHOTOGRAPHS — more of the opening image
 
-   Everything that used to take space beside the frames now floats over
-   them in the site's own glass. That buys the frames the full height of
-   the stage, and it makes the gallery read as photographs with labels
-   rather than a layout containing photographs.
+   The hero is a photograph at full strength with an edge travelling over
+   it. The plates repeat that move through the set: each is a full-screen
+   window onto a still image, and as it scrolls away the next photograph is
+   already there beneath it. Same scrim, same white type low on the left.
    ═══════════════════════════════════════════════════════════════════════ */
-
-/* The section heading, as one pane over the top-left of the rail. */
-.gallery-lead {
+.plates {
   position: relative;
-  display: inline-flex;
-  align-items: baseline;
-  gap: 12px;
-  flex-wrap: wrap;
-  padding: 9px 16px;
-  border-radius: 999px;
-  overflow: hidden;
+  /* Above the stuck hero, below the paper sheet that follows. */
+  z-index: 1;
 }
 
-/* Caption at the top of its frame, rising into place as the frame arrives.
-   Top rather than bottom: a landscape photograph usually carries its
-   subject low and its sky high, so the quiet part of the picture is where
-   the words go. */
-.pan-card .photo-cap {
-  top: 14px;
-  left: 14px;
-  right: auto;
-  bottom: auto;
-  max-width: calc(100% - 28px);
-  padding: 6px 13px;
-  font-size: 11.5px;
-  background: none;
-  box-shadow: inset 0 1px 0 var(--glass-edge-lit), var(--glass-shadow);
-  opacity: 0;
-  transform: translateY(-6px);
-  animation: cap-emerge 0.5s cubic-bezier(0.16, 1, 0.3, 1) forwards;
-  animation-timeline: view(inline);
-  animation-range: entry 8% entry 42%;
-  overflow: hidden;
-  white-space: nowrap;
-  text-overflow: ellipsis;
+.plate {
+  position: relative;
+  height: 100svh;
+  margin: 0;
+  /* clip, not hidden. overflow: hidden makes the plate a scroll container,
+     and then the caption's view() timeline measures against the plate —
+     which never scrolls — and freezes the words at a fixed, faint opacity. */
+  overflow: clip;
+  background: #05070c;
+  /* Clips the fixed image below to this plate's box. overflow cannot do
+     that for a fixed descendant; clip-path can. */
+  clip-path: inset(0);
 }
 
-@keyframes cap-emerge {
-  to {
-    opacity: 1;
-    transform: none;
-  }
+/* The first plate rides up over the hero the way the paper sheet does,
+   with the sheet's own rounded edge and shadow — the transition already
+   established on this page, used once more. */
+.plate:first-child {
+  clip-path: inset(0 round var(--r-sheet) var(--r-sheet) 0 0);
+  box-shadow: 0 -30px 70px rgba(6, 10, 22, 0.28);
 }
 
-/* Without scroll-driven animation the caption simply sits there. */
-.no-sda .pan-card .photo-cap {
-  animation: none;
-  opacity: 1;
-  transform: none;
+/* The photograph holds still while its plate moves. Height in lvh, not
+   inset: 0, so a collapsing mobile toolbar never resizes it mid-scroll. */
+.plate-media {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100lvh;
 }
 
-/* The whole frame is the button. Invisible until focused by keyboard. */
-.pan-open {
+.plate-img {
+  object-fit: cover;
+}
+
+.plate-scrim {
   position: absolute;
   inset: 0;
-  z-index: 2;
-  cursor: zoom-in;
-  background: none;
-  border: 0;
-  border-radius: inherit;
-  padding: 0;
-  -webkit-appearance: none;
-  appearance: none;
-}
-
-.pan-open:focus-visible {
-  outline: 2px solid var(--accent);
-  outline-offset: -4px;
-}
-
-/* ── Full-screen viewer ─────────────────────────────────────────────── */
-/* While a photograph is open, the page's own furniture gets out of the way.
-   The viewer outranks the header on z-index regardless, but leaving the
-   header visible underneath put two glass pills at the same height and made
-   the thing feel like an overlay rather than a view. */
-[data-viewer-open] .header-shell {
-  opacity: 0;
+  background: linear-gradient(
+      to top,
+      rgba(4, 6, 12, 0.66) 0%,
+      rgba(4, 6, 12, 0.22) 34%,
+      rgba(4, 6, 12, 0) 58%
+    ),
+    radial-gradient(110% 70% at 16% 100%, rgba(4, 6, 12, 0.5), transparent 70%);
   pointer-events: none;
-  transition: opacity 0.2s ease;
 }
 
-.viewer {
-  /* A photograph wants a dark surround whichever theme the page is in, so
-     the chrome floating on it has to be dark-theme glass regardless.
-     Re-pointing the tokens here means every .glass rule stays untouched and
-     simply resolves differently inside the viewer. */
-  --viewer-ground: rgba(9, 10, 14, 0.82);
-  --text: #ededf0;
-  --text-soft: #bcbcc4;
-  --muted: #8f8f99;
-  --glass-bg: rgba(26, 26, 30, 0.52);
-  --glass-sheen-top: rgba(255, 255, 255, 0.1);
-  --glass-sheen-bottom: rgba(255, 255, 255, 0.015);
-  --glass-edge-lit: rgba(255, 255, 255, 0.22);
-  --glass-edge-shade: rgba(0, 0, 0, 0.25);
-  --glass-border: rgba(255, 255, 255, 0.13);
-  --glass-hi: rgba(255, 255, 255, 0.18);
-  --glass-hi-2: rgba(255, 255, 255, 0.04);
-  --glass-shadow: 0 10px 34px rgba(0, 0, 0, 0.55);
-  --glass-sat: 140%;
-  --glass-bright: 1;
-
-  position: fixed;
-  inset: 0;
-  z-index: 90;
-  display: grid;
-  place-items: center;
-  padding: clamp(12px, 3vw, 40px);
-  background: var(--viewer-ground);
-  backdrop-filter: blur(22px) saturate(118%);
-  -webkit-backdrop-filter: blur(22px) saturate(118%);
-  animation: viewer-in 0.28s ease both;
-  cursor: zoom-out;
-}
-
-@keyframes viewer-in {
-  from {
-    opacity: 0;
-  }
-}
-
-.viewer-img {
-  max-width: 100%;
-  max-height: 100%;
-  width: auto;
-  height: auto;
-  object-fit: contain;
-  border-radius: 10px;
-  box-shadow: 0 30px 90px rgba(0, 0, 0, 0.45);
-  cursor: default;
-  animation: viewer-img-in 0.42s cubic-bezier(0.16, 1, 0.3, 1) both;
-}
-
-@keyframes viewer-img-in {
-  from {
-    opacity: 0;
-    transform: scale(0.985);
-  }
-}
-
-/* Floated over the image's top edge, not bolted to the window, so the
-   photograph keeps the whole screen. */
-.viewer-chrome {
-  position: fixed;
-  top: clamp(12px, 2.4vh, 26px);
-  left: 50%;
-  translate: -50% 0;
-  z-index: 2;
+.plate-copy {
+  position: absolute;
+  inset-inline: 0;
+  bottom: clamp(40px, 8svh, 84px);
   display: flex;
-  align-items: center;
-  gap: 14px;
-  max-width: min(760px, calc(100vw - 28px));
-  padding: 8px 8px 8px 18px;
-  border-radius: 999px;
-  overflow: hidden;
-  cursor: default;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 24px;
+  color: #fff;
+  text-shadow: 0 1px 30px rgba(0, 0, 0, 0.5);
 }
 
-.viewer-place {
+.plate-title {
+  margin-top: 10px;
+  font-size: clamp(1.75rem, 3.6vw, 2.9rem);
+  font-weight: 600;
+  letter-spacing: -0.035em;
+  line-height: 1.02;
+}
+
+.plate-words .ph-kicker + .plate-title {
+  margin-top: 12px;
+}
+
+.plate-words > .plate-title:first-child {
+  margin-top: 0;
+}
+
+.plate-credit {
+  margin-top: 10px;
   font-size: 12.5px;
-  font-weight: 550;
-  letter-spacing: -0.01em;
-  color: var(--text);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
+  letter-spacing: 0.04em;
+  color: rgba(255, 255, 255, 0.72);
 }
 
-.viewer-meta {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  font-size: 11.5px;
-  color: var(--muted);
-  white-space: nowrap;
-}
-
-.viewer-dot {
-  opacity: 0.5;
-}
-
-.viewer-close,
-.viewer-nav {
-  display: grid;
-  place-items: center;
-  border: 0;
-  cursor: pointer;
-  color: var(--text-soft);
-  background: none;
-  transition: color 0.2s ease, background-color 0.2s ease;
-}
-
-.viewer-close {
-  width: 30px;
-  height: 30px;
-  border-radius: 999px;
-  background: var(--glass-bg);
+/* Position in the set and the rights line, quiet on the right — the title
+   block's counterweight, so the composition is not all weight on one side. */
+.plate-meta {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 6px;
   flex: none;
+  font-size: 11.5px;
+  letter-spacing: 0.08em;
+  color: rgba(255, 255, 255, 0.7);
 }
 
-.viewer-close:hover,
-.viewer-nav:hover {
-  color: var(--text);
+.plate-rights {
+  font-size: 10.5px;
+  letter-spacing: 0.05em;
+  color: rgba(255, 255, 255, 0.5);
 }
 
-.viewer-nav {
-  position: fixed;
-  top: 50%;
-  translate: 0 -50%;
-  width: 46px;
-  height: 46px;
-  border-radius: 999px;
-  overflow: hidden;
+/* Words arrive as the plate settles, then sit still. The timeline belongs
+   to the caption, not the plate, and the caption rests low on the screen —
+   about a fifth of the way through its own cover range — so the fade has to
+   finish on entry. Measured against cover 50% it never got there, and every
+   settled photograph carried its words at a quarter strength. */
+@supports (animation-timeline: view()) {
+  .plate-copy {
+    animation: plate-copy-in linear both;
+    animation-timeline: view();
+    animation-range: entry 0% entry 100%;
+  }
 }
 
-.viewer-prev {
-  left: clamp(10px, 2.2vw, 26px);
-}
-
-.viewer-next {
-  right: clamp(10px, 2.2vw, 26px);
-}
-
-.viewer-close:focus-visible,
-.viewer-nav:focus-visible {
-  outline: 2px solid var(--accent);
-  outline-offset: 2px;
+@keyframes plate-copy-in {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .viewer,
-  .viewer-img,
-  .pan-card .photo-cap {
+  .plate-copy {
     animation: none;
-    opacity: 1;
-    transform: none;
   }
+}
+
+/* The paper sheet tucks its rounded corners over the last photograph, so
+   what shows through them is that photograph and not the hero far behind. */
+.plates + .content-sheet {
+  z-index: 2;
+  margin-top: calc(-1 * var(--r-sheet));
 }
 
 /* ═══════════════════════════════════════════════════════════════════════
@@ -2827,138 +2414,41 @@
     display: none;
   }
 
+
+  /* A full-height landscape photograph on a portrait screen is mostly
+     cropped away. Shorter plates keep more of each picture, and the image
+     scrolls with its plate rather than holding still: a fixed layer inside
+     a clip on mobile Safari is exactly the kind of thing that shows seams
+     of background mid-scroll. */
+  .plate {
+    height: min(100svh, 128vw);
+  }
+
+  .plate-media {
+    position: absolute;
+    inset: 0;
+    height: auto;
+  }
+
+  .plate-copy {
+    bottom: 22px;
+    gap: 14px;
+  }
+
+  .plate-title {
+    font-size: 1.5rem;
+  }
+
+  .plate-credit {
+    font-size: 11.5px;
+  }
+
   /* At a glance is a desktop device: on a wide screen it sits fixed beside
      the bio, saying the same things the reader can see. Stacked on a phone
      it lands at the very bottom, repeating what the hero said several
      screens earlier, to nobody's benefit. */
   .glance-rail {
     display: none;
-  }
-
-  /* ── The gallery stops being a pinned pan ──────────────────────────
-     Scroll-hijacked horizontal panning is a desktop idea. On a phone it
-     produced all three of the reported faults at once: the stage is a full
-     viewport tall while the frames inside it are ~215px, so most of it is
-     empty paper you have to scroll past; the rail is driven by a transform
-     tied to scroll, so a finger-flick fights it and the compositor shows
-     seams of background mid-move; and getting past the section at all means
-     scrolling the whole track.
-
-     A phone already has a gesture for this. Unpin the stage, drop the
-     transform, and let the rail be a snap-scrolling strip you swipe. */
-  .pin-track {
-    /* Nothing is pinned, so the section is just as tall as its contents. */
-    height: auto;
-    view-timeline-name: none;
-    margin-bottom: 20px;
-  }
-
-  .pin-stage {
-    position: static;
-    height: auto;
-    overflow: visible;
-    align-content: start;
-  }
-
-  .gallery-head {
-    position: static;
-    margin-bottom: 12px;
-  }
-
-  .pan-rail {
-    width: auto;
-    gap: 12px;
-    overflow-x: auto;
-    overscroll-behavior-x: contain;
-    scroll-snap-type: x mandatory;
-    scrollbar-width: none;
-    /* Both the scroll-driven animation and its no-sda fallback write a
-       transform here. Neither should survive on a phone. */
-    animation: none !important;
-    transform: none !important;
-    will-change: auto;
-  }
-
-  .pan-rail::-webkit-scrollbar {
-    display: none;
-  }
-
-  .pan-card {
-    scroll-snap-align: center;
-    /* One shape for the whole strip. Per-photo aspect ratios are right on a
-       desktop, where the frames sit side by side and the variety reads as
-       deliberate. In a single-file strip the tallest frame sets the row
-       height and every shorter one floats in a band of empty paper — which
-       is the white space above and below the landscape shots. Eleven of the
-       twelve are 3:2, so that is the shape the strip takes; the upright one
-       is cropped by object-fit, which it already was on the other axis. */
-    aspect-ratio: 3 / 2 !important;
-    width: 88vw;
-    height: auto;
-    max-height: none;
-    /* The radial mask feathers a frame into the paper. At thumbnail size it
-       eats the picture, and it is what reads as background bleeding through
-       when the rail moves. */
-    -webkit-mask-image: none;
-    mask-image: none;
-  }
-
-  /* One line, or it covers a third of the photograph. */
-  .pan-card .photo-cap {
-    left: 10px;
-    bottom: 10px;
-    right: 10px;
-    font-size: 10.5px;
-    padding: 5px 10px;
-    max-width: max-content;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-  }
-
-  /* Nothing is pinned any more, so a lift on tap just jitters the row. */
-  .pan-card:hover {
-    transform: none;
-  }
-
-  .gallery-lead {
-    padding: 7px 13px;
-    gap: 9px;
-  }
-
-  .pan-card .photo-cap {
-    top: 9px;
-    left: 9px;
-    right: auto;
-    bottom: auto;
-    max-width: calc(100% - 18px);
-    padding: 4px 10px;
-    font-size: 10.5px;
-  }
-
-  /* The viewer takes swipes here, so the arrows are a thumb-sized target
-     sitting on top of the picture for no reason. */
-  .viewer-nav {
-    display: none;
-  }
-
-  .viewer-chrome {
-    gap: 10px;
-    padding: 7px 7px 7px 14px;
-  }
-
-  .viewer-img {
-    border-radius: 6px;
-  }
-
-  /* A landscape frame on a portrait screen is limited by width, so every
-     pixel of inset comes straight off the picture. */
-  .viewer {
-    padding: 8px;
-  }
-
-  .viewer-chrome {
-    top: 10px;
   }
 
   /* Less dead air under the colophon on a small screen. Needs the class as
