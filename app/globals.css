@@ -1776,8 +1776,8 @@
      is why successive bumps of 12-16px read as no change at all on a large
      screen. 78px is the header offset the stage already sits below; the
      floor keeps the heading clear of the frames on short windows. */
-  height: max(300px, calc(100svh - 78px - 18svh));
-  max-height: 86svh;
+  height: max(300px, calc(100svh - 78px - 7svh));
+  max-height: 93svh;
   transition: transform 0.6s cubic-bezier(0.32, 0.72, 0, 1);
 }
 
@@ -2199,13 +2199,16 @@
 /* The gallery heading shares the rail's margin rather than the text column's */
 .gallery-head {
   /* Out of flow so it does not bias the stage's centring — see .pin-stage.
-     Its offset tracks the frames' margin so it stays a constant ~34px above
-     them: pinned to the stage's top edge it drifted far away on a tall
-     window, where that margin is large. */
+     Along the bottom now, because each frame carries its own caption along
+     the top: two glass pills at the same corner of the same photograph read
+     as a mistake. And above the rail in paint order — the frames come later
+     in the document, so without this the heading sits behind them. */
   position: absolute;
-  top: max(4px, calc(9svh - 34px));
+  top: auto;
+  bottom: 6px;
   left: 0;
   right: 0;
+  z-index: 4;
   padding-inline: var(--shell-pad);
 }
 
@@ -2521,6 +2524,255 @@
   height: 340svh;
 }
 
+
+
+/* ═══════════════════════════════════════════════════════════════════════
+   GALLERY — the photograph is the page; the words sit on it
+
+   Everything that used to take space beside the frames now floats over
+   them in the site's own glass. That buys the frames the full height of
+   the stage, and it makes the gallery read as photographs with labels
+   rather than a layout containing photographs.
+   ═══════════════════════════════════════════════════════════════════════ */
+
+/* The section heading, as one pane over the top-left of the rail. */
+.gallery-lead {
+  position: relative;
+  display: inline-flex;
+  align-items: baseline;
+  gap: 12px;
+  flex-wrap: wrap;
+  padding: 9px 16px;
+  border-radius: 999px;
+  overflow: hidden;
+}
+
+/* Caption at the top of its frame, rising into place as the frame arrives.
+   Top rather than bottom: a landscape photograph usually carries its
+   subject low and its sky high, so the quiet part of the picture is where
+   the words go. */
+.pan-card .photo-cap {
+  top: 14px;
+  left: 14px;
+  right: auto;
+  bottom: auto;
+  max-width: calc(100% - 28px);
+  padding: 6px 13px;
+  font-size: 11.5px;
+  background: none;
+  box-shadow: inset 0 1px 0 var(--glass-edge-lit), var(--glass-shadow);
+  opacity: 0;
+  transform: translateY(-6px);
+  animation: cap-emerge 0.5s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  animation-timeline: view(inline);
+  animation-range: entry 8% entry 42%;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+@keyframes cap-emerge {
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* Without scroll-driven animation the caption simply sits there. */
+.no-sda .pan-card .photo-cap {
+  animation: none;
+  opacity: 1;
+  transform: none;
+}
+
+/* The whole frame is the button. Invisible until focused by keyboard. */
+.pan-open {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  cursor: zoom-in;
+  background: none;
+  border: 0;
+  border-radius: inherit;
+  padding: 0;
+  -webkit-appearance: none;
+  appearance: none;
+}
+
+.pan-open:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -4px;
+}
+
+/* ── Full-screen viewer ─────────────────────────────────────────────── */
+/* While a photograph is open, the page's own furniture gets out of the way.
+   The viewer outranks the header on z-index regardless, but leaving the
+   header visible underneath put two glass pills at the same height and made
+   the thing feel like an overlay rather than a view. */
+[data-viewer-open] .header-shell {
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.2s ease;
+}
+
+.viewer {
+  /* A photograph wants a dark surround whichever theme the page is in, so
+     the chrome floating on it has to be dark-theme glass regardless.
+     Re-pointing the tokens here means every .glass rule stays untouched and
+     simply resolves differently inside the viewer. */
+  --viewer-ground: rgba(9, 10, 14, 0.82);
+  --text: #ededf0;
+  --text-soft: #bcbcc4;
+  --muted: #8f8f99;
+  --glass-bg: rgba(26, 26, 30, 0.52);
+  --glass-sheen-top: rgba(255, 255, 255, 0.1);
+  --glass-sheen-bottom: rgba(255, 255, 255, 0.015);
+  --glass-edge-lit: rgba(255, 255, 255, 0.22);
+  --glass-edge-shade: rgba(0, 0, 0, 0.25);
+  --glass-border: rgba(255, 255, 255, 0.13);
+  --glass-hi: rgba(255, 255, 255, 0.18);
+  --glass-hi-2: rgba(255, 255, 255, 0.04);
+  --glass-shadow: 0 10px 34px rgba(0, 0, 0, 0.55);
+  --glass-sat: 140%;
+  --glass-bright: 1;
+
+  position: fixed;
+  inset: 0;
+  z-index: 90;
+  display: grid;
+  place-items: center;
+  padding: clamp(12px, 3vw, 40px);
+  background: var(--viewer-ground);
+  backdrop-filter: blur(22px) saturate(118%);
+  -webkit-backdrop-filter: blur(22px) saturate(118%);
+  animation: viewer-in 0.28s ease both;
+  cursor: zoom-out;
+}
+
+@keyframes viewer-in {
+  from {
+    opacity: 0;
+  }
+}
+
+.viewer-img {
+  max-width: 100%;
+  max-height: 100%;
+  width: auto;
+  height: auto;
+  object-fit: contain;
+  border-radius: 10px;
+  box-shadow: 0 30px 90px rgba(0, 0, 0, 0.45);
+  cursor: default;
+  animation: viewer-img-in 0.42s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+@keyframes viewer-img-in {
+  from {
+    opacity: 0;
+    transform: scale(0.985);
+  }
+}
+
+/* Floated over the image's top edge, not bolted to the window, so the
+   photograph keeps the whole screen. */
+.viewer-chrome {
+  position: fixed;
+  top: clamp(12px, 2.4vh, 26px);
+  left: 50%;
+  translate: -50% 0;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  max-width: min(760px, calc(100vw - 28px));
+  padding: 8px 8px 8px 18px;
+  border-radius: 999px;
+  overflow: hidden;
+  cursor: default;
+}
+
+.viewer-place {
+  font-size: 12.5px;
+  font-weight: 550;
+  letter-spacing: -0.01em;
+  color: var(--text);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.viewer-meta {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 11.5px;
+  color: var(--muted);
+  white-space: nowrap;
+}
+
+.viewer-dot {
+  opacity: 0.5;
+}
+
+.viewer-close,
+.viewer-nav {
+  display: grid;
+  place-items: center;
+  border: 0;
+  cursor: pointer;
+  color: var(--text-soft);
+  background: none;
+  transition: color 0.2s ease, background-color 0.2s ease;
+}
+
+.viewer-close {
+  width: 30px;
+  height: 30px;
+  border-radius: 999px;
+  background: var(--glass-bg);
+  flex: none;
+}
+
+.viewer-close:hover,
+.viewer-nav:hover {
+  color: var(--text);
+}
+
+.viewer-nav {
+  position: fixed;
+  top: 50%;
+  translate: 0 -50%;
+  width: 46px;
+  height: 46px;
+  border-radius: 999px;
+  overflow: hidden;
+}
+
+.viewer-prev {
+  left: clamp(10px, 2.2vw, 26px);
+}
+
+.viewer-next {
+  right: clamp(10px, 2.2vw, 26px);
+}
+
+.viewer-close:focus-visible,
+.viewer-nav:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .viewer,
+  .viewer-img,
+  .pan-card .photo-cap {
+    animation: none;
+    opacity: 1;
+    transform: none;
+  }
+}
+
 /* ═══════════════════════════════════════════════════════════════════════
    PHONES — everything below this line is scoped to narrow screens
 
@@ -2667,6 +2919,46 @@
   /* Nothing is pinned any more, so a lift on tap just jitters the row. */
   .pan-card:hover {
     transform: none;
+  }
+
+  .gallery-lead {
+    padding: 7px 13px;
+    gap: 9px;
+  }
+
+  .pan-card .photo-cap {
+    top: 9px;
+    left: 9px;
+    right: auto;
+    bottom: auto;
+    max-width: calc(100% - 18px);
+    padding: 4px 10px;
+    font-size: 10.5px;
+  }
+
+  /* The viewer takes swipes here, so the arrows are a thumb-sized target
+     sitting on top of the picture for no reason. */
+  .viewer-nav {
+    display: none;
+  }
+
+  .viewer-chrome {
+    gap: 10px;
+    padding: 7px 7px 7px 14px;
+  }
+
+  .viewer-img {
+    border-radius: 6px;
+  }
+
+  /* A landscape frame on a portrait screen is limited by width, so every
+     pixel of inset comes straight off the picture. */
+  .viewer {
+    padding: 8px;
+  }
+
+  .viewer-chrome {
+    top: 10px;
   }
 
   /* Less dead air under the colophon on a small screen. Needs the class as

@@ -173,6 +173,11 @@ export default function NextPage() {
 
     const onWheel = (event) => {
       if (navigated.current || event.deltaY <= 0) return;
+      // A full-screen photograph is open over the page. Its own scrolling is
+      // locked, so the page sits motionless at whatever offset it was left
+      // at — which to this looks exactly like being pressed against the end.
+      // Turning the page out from under a viewer is not what that means.
+      if (document.documentElement.hasAttribute('data-viewer-open')) return;
 
       const el = scroller();
       const y = el.scrollTop;
