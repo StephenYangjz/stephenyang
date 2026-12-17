@@ -313,9 +313,9 @@ export const pages = {
     elsewhereLabel: 'Elsewhere',
     // Cards at the foot of the homepage
     elsewhere: [
+      ['Personal', 'Photography, reading, and notes', '/personal'],
       ['Research', 'Papers, patents, and other work', '/publications'],
       ['CV', 'Experience, education, and honors', '/cv'],
-      ['Personal', 'Photography, reading, and notes', '/personal'],
     ],
   },
 
@@ -350,9 +350,9 @@ export const pages = {
 /* Order the "keep scrolling" links follow at the foot of each page. */
 export const readingOrder = [
   { href: '/', label: 'Home', kicker: 'Start' },
+  { href: '/personal', label: 'Personal', kicker: 'Off the clock' },
   { href: '/publications', label: 'Research', kicker: 'Research' },
   { href: '/cv', label: 'CV', kicker: 'Background' },
-  { href: '/personal', label: 'Personal', kicker: 'Off the clock' },
 ];
 
 /* The four facts in the "At a glance" card. */
@@ -407,9 +407,9 @@ export const websiteInfo = {
 };
 
 export const navigations = [
+  { name: 'Personal', route: '/personal' },
   { name: 'Research', route: '/publications' },
   { name: 'CV', route: '/cv' },
-  { name: 'Personal', route: '/personal' },
 ];
 
 
