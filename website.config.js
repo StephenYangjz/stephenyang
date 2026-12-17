@@ -79,7 +79,6 @@ export const personalInfo = {
       endDate: '2026',
       responsibilities: [
         '4D reconstruction, vision-action model pretraining, and driving world models.',
-        'Four papers at CVPR and ECCV 2026.',
       ],
     },
     {
