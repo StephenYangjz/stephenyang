@@ -1,5 +1,6 @@
 import Image from 'next/image';
 import { photography, pages } from '@/website.config';
+import { jpegSize } from '@/lib/imageSize';
 
 /**
  * The photographs, each one a full-screen ground in the manner of the
@@ -15,6 +16,11 @@ import { photography, pages } from '@/website.config';
  * clip-path rather than overflow: overflow does not clip fixed-position
  * descendants, clip-path does. And not background-attachment: fixed, which
  * iOS ignores.
+ *
+ * On a phone the plates stop being full screen and become each photograph
+ * at its own aspect ratio, whole, with its words beneath on the same dark
+ * ground: a landscape frame cropped to a portrait screen loses most of what
+ * made it worth showing.
  *
  * The words follow the hero exactly — white type low on the left over the
  * same rising scrim — so the photographs read as more of that page rather
@@ -38,8 +44,12 @@ export default function PhotoPlates() {
       {photography.map((photo, i) => {
         const [title, rest] = split(photo.place);
         const credit = [rest, photo.year].filter(Boolean).join(' · ');
+        // The photograph's own shape. Desktop ignores it — every plate is a
+        // full screen there — but a phone shows each picture whole.
+        const size = jpegSize(photo.src);
+        const ar = size ? `${size.width} / ${size.height}` : '3 / 2';
         return (
-          <figure key={photo.src} className="plate">
+          <figure key={photo.src} className="plate" style={{ '--ar': ar }}>
             <div className="plate-media">
               <Image
                 src={photo.src}

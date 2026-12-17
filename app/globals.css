@@ -2415,28 +2415,43 @@
   }
 
 
-  /* A full-height landscape photograph on a portrait screen is mostly
-     cropped away. Shorter plates keep more of each picture, and the image
+  /* On a phone every photograph is shown whole, at its own aspect ratio —
+     --ar is read from the file at build time. A full-screen plate on a
+     portrait screen crops a landscape frame to well under half its width,
+     and the composition is the point. The words move beneath the picture,
+     on the same dark ground, so nothing sits on top of it either. The image
      scrolls with its plate rather than holding still: a fixed layer inside
-     a clip on mobile Safari is exactly the kind of thing that shows seams
-     of background mid-scroll. */
+     a clip is exactly what mobile Safari shows seams on. */
   .plate {
-    height: min(100svh, 128vw);
-  }
-
-  .plate-media {
-    position: absolute;
-    inset: 0;
     height: auto;
   }
 
+  .plate-media {
+    position: relative;
+    width: 100%;
+    height: auto;
+    aspect-ratio: var(--ar, 3 / 2);
+  }
+
+  .plate-scrim {
+    display: none;
+  }
+
   .plate-copy {
-    bottom: 22px;
+    position: static;
+    padding-block: 14px 30px;
     gap: 14px;
+    text-shadow: none;
+  }
+
+  /* The paper sheet tucks its rounded edge over the last plate; keep that
+     out of the last caption. */
+  .plate:last-child .plate-copy {
+    padding-bottom: calc(30px + var(--r-sheet));
   }
 
   .plate-title {
-    font-size: 1.5rem;
+    font-size: 1.35rem;
   }
 
   .plate-credit {
