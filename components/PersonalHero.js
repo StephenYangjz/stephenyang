@@ -34,11 +34,19 @@ export default function PersonalHero() {
         <h1 className="ph-title">{pages.personal.title}</h1>
         <p className="ph-note">{pages.personal.note}</p>
 
+        {/* Two groups — what and where, then when and whose. One line on a
+            wide screen; on a phone each group is its own line, so the break
+            falls between them instead of leaving a dot dangling. */}
         <p className="ph-credit">
-          {leadPhoto.caption}
-          {leadPhoto.place ? ` · ${leadPhoto.place}` : ''}
-          {leadPhoto.year ? ` · ${leadPhoto.year}` : ''}
-          {pages.personal.photoCredit ? ` · ${pages.personal.photoCredit}` : ''}
+          <span>
+            {[leadPhoto.caption, leadPhoto.place].filter(Boolean).join(' · ')}
+          </span>
+          <span className="ph-credit-sep"> · </span>
+          <span>
+            {[leadPhoto.year, pages.personal.photoCredit]
+              .filter(Boolean)
+              .join(' · ')}
+          </span>
         </p>
       </div>
 

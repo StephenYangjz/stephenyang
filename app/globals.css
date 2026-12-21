@@ -2210,6 +2210,56 @@
 }
 
 
+/* The hero's words and cue leave before the first plate's edge arrives,
+   rather than being cut in half by it. That edge reaches the bottom of the
+   copy after about 16svh of scroll, so the fade has finished by then. */
+.ph-credit {
+  text-wrap: balance;
+}
+
+@supports (animation-timeline: scroll()) {
+  .ph-copy {
+    animation-name: ph-out;
+    animation-timing-function: linear;
+    animation-fill-mode: both;
+    animation-timeline: scroll(root);
+    /* Always inside the copy's own offset from the bottom,
+       clamp(88px, 16svh, 180px), so it is gone on every window height
+       before the plate's edge can reach it. */
+    animation-range: 0 clamp(72px, 13svh, 150px);
+  }
+
+  /* The cue already bobs (opacity and transform) and is centred with
+     translate, so its exit has to touch neither: filter: opacity() is a
+     separate property that multiplies with the bob instead of replacing
+     it. The shorthand comes first because it resets the timeline. */
+  .ph-cue {
+    animation: cue-bob 2.4s ease-in-out infinite, cue-out linear both;
+    animation-timeline: auto, scroll(root);
+    animation-range: normal, 0 12svh;
+  }
+}
+
+@keyframes ph-out {
+  to {
+    opacity: 0;
+    translate: 0 -12px;
+  }
+}
+
+@keyframes cue-out {
+  to {
+    filter: opacity(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ph-copy,
+  .ph-cue {
+    animation: none;
+  }
+}
+
 /* ═══════════════════════════════════════════════════════════════════════
    PHOTOGRAPHS — more of the opening image
 
@@ -2238,13 +2288,14 @@
   clip-path: inset(0);
 }
 
-/* The first plate rides up over the hero the way the paper sheet does,
-   with the sheet's own rounded edge and shadow — the transition already
-   established on this page, used once more. */
-.plate:first-child {
-  clip-path: inset(0 round var(--r-sheet) var(--r-sheet) 0 0);
-  box-shadow: 0 -30px 70px rgba(6, 10, 22, 0.28);
-}
+/* One rule for edges on this page. Photograph meeting photograph is a
+   straight cut — the hero is photograph zero, so the first plate meets it
+   the same way the other twelve meet each other. Only paper laid over a
+   photograph is rounded, and that is the content sheet's alone. The first
+   plate used to borrow the sheet's radius, which put a paper edge on a
+   photo-to-photo boundary: it belonged to neither system, clipped
+   arbitrary image content on desktop, and on a phone dissolved into a
+   soft dark curve. */
 
 /* The photograph holds still while its plate moves. Height in lvh, not
    inset: 0, so a collapsing mobile toolbar never resizes it mid-scroll. */
@@ -2278,7 +2329,9 @@
   inset-inline: 0;
   bottom: clamp(40px, 8svh, 84px);
   display: flex;
-  align-items: flex-end;
+  /* Last baseline, so the rights line shares the credit line's baseline
+     instead of the counter floating somewhere between title and credit. */
+  align-items: last baseline;
   justify-content: space-between;
   gap: 24px;
   color: #fff;
@@ -2286,6 +2339,7 @@
 }
 
 .plate-title {
+  text-wrap: balance;
   margin-top: 10px;
   font-size: clamp(1.75rem, 3.6vw, 2.9rem);
   font-weight: 600;
@@ -2358,6 +2412,21 @@
 .plates + .content-sheet {
   z-index: 2;
   margin-top: calc(-1 * var(--r-sheet));
+}
+
+/* That tuck covers the bottom of the last plate, so its words sit higher
+   by the same amount rather than crowding the sheet's edge. */
+.plate:last-child .plate-copy {
+  bottom: calc(clamp(40px, 8svh, 84px) + var(--r-sheet));
+}
+
+/* The sheet's curve, drawn. In dark mode the sheet and the photograph's
+   shadow are close enough in value that the edge read as a smudge; an
+   inset line follows border-radius and echoes the lit edge of the glass
+   header. */
+.dark .content-sheet {
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08),
+    0 -30px 70px rgba(6, 10, 22, 0.28);
 }
 
 /* ═══════════════════════════════════════════════════════════════════════
@@ -2439,7 +2508,7 @@
 
   .plate-copy {
     position: static;
-    padding-block: 14px 30px;
+    padding-block: 16px 40px;
     gap: 14px;
     text-shadow: none;
   }
@@ -2447,11 +2516,35 @@
   /* The paper sheet tucks its rounded edge over the last plate; keep that
      out of the last caption. */
   .plate:last-child .plate-copy {
-    padding-bottom: calc(30px + var(--r-sheet));
+    bottom: auto;
+    padding-bottom: calc(40px + var(--r-sheet));
+  }
+
+  /* Beneath the picture it reads as a caption label rather than a section
+     heading, and it made the first caption taller than the other twelve.
+     The hero already says what follows. */
+  .plate-words .ph-kicker {
+    display: none;
+  }
+
+  /* display: none does not make the title the first child, so the
+     kicker-follower margin still applied and the first caption sat 12px
+     lower than the other twelve. */
+  .plate-words .ph-kicker + .plate-title {
+    margin-top: 0;
   }
 
   .plate-title {
     font-size: 1.35rem;
+    line-height: 1.15;
+  }
+
+  .ph-credit > span {
+    display: block;
+  }
+
+  .ph-credit-sep {
+    display: none !important;
   }
 
   .plate-credit {
