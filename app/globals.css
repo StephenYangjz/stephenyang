@@ -1895,7 +1895,11 @@
       transparent 62%
     );
   background-attachment: fixed, fixed, fixed;
-  border-radius: var(--r-sheet) var(--r-sheet) 0 0;
+  /* Square. The rounded top was the last curve on a page whose every
+     other edge is a straight cut, and in light mode — pale paper against a
+     dark photograph — it was the loudest thing on screen. The shadow is
+     what carries the sense of a surface sliding over the picture. */
+  border-radius: 0;
   /* Matches .pin-track's margin-bottom so the gallery has the same air
      above it as below it. */
   padding-top: 32px;
@@ -2407,17 +2411,12 @@
   }
 }
 
-/* The paper sheet tucks its rounded corners over the last photograph, so
-   what shows through them is that photograph and not the hero far behind. */
+/* Above the last photograph. It used to tuck up over that plate so its
+   rounded corners showed the photograph through them; with a straight edge
+   there is nothing to tuck, and the last plate is laid out exactly like the
+   other twelve. */
 .plates + .content-sheet {
   z-index: 2;
-  margin-top: calc(-1 * var(--r-sheet));
-}
-
-/* That tuck covers the bottom of the last plate, so its words sit higher
-   by the same amount rather than crowding the sheet's edge. */
-.plate:last-child .plate-copy {
-  bottom: calc(clamp(40px, 8svh, 84px) + var(--r-sheet));
 }
 
 /* The sheet's curve, drawn. In dark mode the sheet and the photograph's
@@ -2511,13 +2510,6 @@
     padding-block: 16px 40px;
     gap: 14px;
     text-shadow: none;
-  }
-
-  /* The paper sheet tucks its rounded edge over the last plate; keep that
-     out of the last caption. */
-  .plate:last-child .plate-copy {
-    bottom: auto;
-    padding-bottom: calc(40px + var(--r-sheet));
   }
 
   /* Beneath the picture it reads as a caption label rather than a section
