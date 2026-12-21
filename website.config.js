@@ -64,7 +64,7 @@ export const personalInfo = {
     {
       position: 'Research Engineer',
       company: 'Google XR',
-      location: 'Mountain View, CA',
+      location: 'San Jose, CA',
       startDate: '2026',
       endDate: '2026',
       responsibilities: [
