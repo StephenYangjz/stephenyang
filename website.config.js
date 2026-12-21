@@ -147,8 +147,6 @@ export const personalInfo = {
     },
   ],
 
-  cvUrl: '/Resume_StephenYang.pdf',
-
   honors: [
     { title: 'EECS Honors Program', year: '2023', institution: 'UC Berkeley' },
     { title: 'High Distinction', year: '2023', institution: 'UC Berkeley' },
@@ -327,7 +325,6 @@ export const pages = {
   cv: {
     kicker: 'Background',
     title: 'CV',
-    downloadLabel: 'Download CV (PDF)',
     experienceLabel: 'Experience',
     educationLabel: 'Education',
     honorsLabel: 'Honors',

@@ -24,15 +24,12 @@ function Glance() {
       </dl>
 
       <div className="mt-5 flex flex-wrap gap-2">
-        <a
-          href={personalInfo.cvUrl}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="social-btn"
-        >
-          <RiArrowRightUpLine size={14} />
+        {/* The CV page, not a PDF: the site no longer serves one. An inward
+            arrow, since this stays on the site where Email leaves it. */}
+        <Link href="/cv" className="social-btn">
+          <RiArrowRightLine size={14} />
           CV
-        </a>
+        </Link>
         <a href={personalInfo.socialMedia[0].url} className="social-btn">
           <RiArrowRightUpLine size={14} />
           Email

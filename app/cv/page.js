@@ -7,7 +7,6 @@ import {
   HonorsList,
 } from '@/components/Timeline';
 import { personalInfo, pages } from '@/website.config';
-import { RiArrowRightUpLine } from '@remixicon/react';
 
 export const metadata = {
   title: pages.cv.title,
@@ -21,18 +20,7 @@ export default function Page() {
         kicker={pages.cv.kicker}
         title={pages.cv.title}
         note={`Currently ${personalInfo.role.toLowerCase()} at ${personalInfo.university}.`}
-        rule={false}
       />
-
-      <a
-        href={personalInfo.cvUrl}
-        target="_blank"
-        rel="noopener noreferrer"
-        className="social-btn mt-8 mb-20"
-      >
-        <RiArrowRightUpLine size={14} />
-        {pages.cv.downloadLabel}
-      </a>
 
       <div className="flex flex-col gap-24 md:gap-28">
         <Section id="experience" label={pages.cv.experienceLabel}>
